@@ -25,6 +25,8 @@ def validate(entry: str) -> str:
     entry.encode("utf-8")  # raises if not encodable as UTF-8
     if "\n" in entry or "\r" in entry:
         raise ValueError("entry must be a single line")
+    if any(ord(char) < 32 or ord(char) == 127 for char in entry):
+        raise ValueError("entry must not contain control characters")
     if entry.count(".") != 1 or not entry.endswith("'"):
         raise ValueError("entry must be one sentence")
     lowered = entry.lower()
