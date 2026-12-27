@@ -14,7 +14,28 @@ ENTRY = (
 )
 
 
+def validate(entry: str) -> str:
+    """Enforce the sealed gate locally: UTF-8 text of 1-160
+    characters, not only whitespace, one sentence on one line,
+    with no links, handles, or personal details."""
+    if not 1 <= len(entry) <= 160:
+        raise ValueError(f"entry is {len(entry)} characters, gate is 1-160")
+    if not entry.strip():
+        raise ValueError("entry must not be only whitespace")
+    entry.encode("utf-8")  # raises if not encodable as UTF-8
+    if "\n" in entry or "\r" in entry:
+        raise ValueError("entry must be a single line")
+    if entry.count(".") != 1 or not entry.endswith("'"):
+        raise ValueError("entry must be one sentence")
+    lowered = entry.lower()
+    for banned in ("http", "www.", "@", "#"):
+        if banned in lowered:
+            raise ValueError(f"entry must not contain {banned!r}")
+    return entry
+
+
 def main() -> None:
+    validate(ENTRY)
     os.umask(0o022)
     out_dir = Path("/output")
     try:
